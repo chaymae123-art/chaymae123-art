@@ -1,0 +1,77 @@
+name: Profile Languages
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 5 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/languages.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  languages:
+    if: github.repository == 'chaymae123-art/chaymae123-art' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Calculate language shares without logging repository names
+        shell: python
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          import os, json, html, http.client, collections, pathlib
+          token = os.environ.get('STATS_TOKEN')
+          if not token:
+              raise SystemExit('Missing STATS_TOKEN repository secret')
+          def get(path):
+              conn = http.client.HTTPSConnection('api.github.com', timeout=25)
+              try:
+                  conn.request('GET', path, headers={'User-Agent':'ProfileLanguages','Authorization':'Bearer '+token})
+                  res = conn.getresponse()
+                  if res.status != 200:
+                      raise SystemExit(f'GitHub API error {res.status}. Check token, expiry and rate limits.')
+                  return json.load(res)
+              finally:
+                  conn.close()
+          totals = collections.Counter()
+          page = 1
+          while True:
+              batch = get(f'/user/repos?affiliation=owner&sort=full_name&per_page=100&page={page}')
+              for repo in batch:
+                  if repo['owner']['login'].lower() == 'chaymae123-art' and not repo['fork']:
+                      totals.update(get('/repos/'+repo['full_name']+'/languages'))
+              if len(batch) < 100:
+                  break
+              page += 1
+          total = sum(totals.values())
+          if total <= 0:
+              raise SystemExit('No language data. Check repository access.')
+          parts = totals.most_common()
+          if len(parts)>6:
+              parts = parts[:6]+[('Other',sum(v for k,v in parts[6:]))]
+          colors=['#9061ed','#209cc8','#de6298','#19a995','#e19733','#5b77da','#9099a8']
+          svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" role="img"><title>Most used languages by code size</title>',
+               '<rect width="640" height="192" rx="16" fill="#f6f4ff"/>',
+               '<g font-family="Arial,sans-serif" fill="#38265d"><text x="24" y="32" font-size="19" font-weight="bold">Most Used Languages</text>']
+          left=24
+          for i,(name,n) in enumerate(parts):
+              x,y=30+300*(i%2),94+26*(i//2)
+              w=592*n/total
+              color=colors[i]
+              svg.append(f'<rect x="{left}" y="49" width="{w}" height="12" fill="{color}"/><circle cx="{x}" cy="{y-5}" r="6" fill="{color}"/><text x="{x+15}" y="{y}" font-size="16">{html.escape(name)}</text><text x="{x+255}" y="{y}" text-anchor="end" font-size="16" font-weight="bold">{n/total:.1%}</text>')
+              left+=w
+          pathlib.Path('languages.svg').write_text(''.join(svg)+'</g></svg>')
+      - name: Update only the public language card
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          path="repos/$GITHUB_REPOSITORY/contents/profile-languages.svg"
+          data=$(base64 -w0 languages.svg)
+          sha=$(gh api "$path?ref=main" --jq .sha 2>/dev/null || true)
+          if [ "$sha" = "$(git hash-object languages.svg)" ]; then exit 0; fi
+          args=()
+          if [ -n "$sha" ]; then args=(-f "sha=$sha"); fi
+          gh api --silent --method PUT "$path" -f branch=main -f message="Update language chart" -f content="$data" "${args[@]}"
