@@ -1,0 +1,34 @@
+          if not m or not 360 <= len(days) <= 371 or (days[-1]-days[0]).days+1 != len(days):
+              raise SystemExit('Could not verify the public calendar. Keeping previous card.')
+          count = int(m[1].replace(',',''))
+          if count < sum(cal.days.values()):
+              raise SystemExit('Incomplete calendar')
+          streak = best = 0
+          for day in days:
+              if cal.days[day]:
+                  streak += 1
+                  best = max(best, streak)
+              elif day != days[-1]:
+                  streak = 0
+          svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 154" role="img"><title>GitHub contributions in the last year</title>',
+                 '<rect width="640" height="154" rx="16" fill="#f6f4ff"/>',
+                 '<g text-anchor="middle" font-family="Arial,sans-serif" fill="#38265d">',
+                 '<text x="320" y="28" font-size="14" letter-spacing="1">GITHUB ACTIVITY · LAST 12 MONTHS</text>',
+                 '<path d="M215 46v70 M425 46v70" stroke="#d6c9ef"/>']
+          for x,n,label in [(110,count,'Contributions'),(320,streak,'Current streak (days)'),(530,best,'Longest streak (days)')]:
+              svg.append(f'<text x="{x}" y="80" font-size="34" font-weight="bold" fill="#7343bd">{n:,}</text><text x="{x}" y="108" font-size="16">{label}</text>')
+          svg.append(f'<text x="320" y="139" font-size="13">Through {days[-1].isoformat()} · GitHub profile calendar</text></g></svg>')
+          Path('activity.svg').write_text(''.join(svg))
+          print('Public calendar total:',count)
+
+      - name: Update card on the existing profile-snake branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          path="repos/$GITHUB_REPOSITORY/contents/activity.svg"
+          sha=$(gh api "$path?ref=profile-snake" --jq .sha 2>/dev/null || true)
+          if [ "$sha" = "$(git hash-object activity.svg)" ]; then exit 0; fi
+          args=()
+          if [ -n "$sha" ]; then args=(-f "sha=$sha"); fi
+          gh api --silent --method PUT "$path" -f branch=profile-snake -f message="Refresh yearly activity card" -f content="$(base64 -w0 activity.svg)" "${args[@]}"
