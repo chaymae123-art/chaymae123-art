@@ -155,11 +155,12 @@
 <h2>GitHub Activity</h2>
 
 <p align="center">
+  <img width="640" src="./profile-languages.svg" alt="Most used languages by code size">
+</p>
+
+<p align="center">
   <a href="https://github.com/chaymae123-art#year-list-container">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=chaymae123-art&amp;hide_border=true&amp;background=00000000&amp;stroke=53456D&amp;ring=C4A4FF&amp;fire=C4A4FF&amp;currStreakNum=C4A4FF&amp;sideNums=C4A4FF&amp;currStreakLabel=E9DEFF&amp;sideLabels=E9DEFF&amp;dates=BFB3D5">
-      <img width="575" src="https://streak-stats.demolab.com/?user=chaymae123-art&amp;hide_border=true&amp;background=00000000&amp;stroke=DED4F1&amp;ring=7646B8&amp;fire=7646B8&amp;currStreakNum=7646B8&amp;sideNums=7646B8&amp;currStreakLabel=42345D&amp;sideLabels=42345D&amp;dates=685C79" alt="Chaymae’s GitHub contributions, current streak and longest streak">
-    </picture>
+    <img width="640" src="https://raw.githubusercontent.com/chaymae123-art/chaymae123-art/profile-snake/activity.svg" alt="GitHub activity over the last 12 months">
   </a>
 </p>
 
