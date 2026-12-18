@@ -1,27 +1,111 @@
+name: Profile Activity
+
+"on":
+  workflow_dispatch: {}
+  schedule:
+    - cron: '17 6,18 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/activity.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  calendar:
+    if: github.repository == 'chaymae123-art/chaymae123-art' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Read the public GitHub contribution calendar
+        shell: python
+        run: |
+          from html.parser import HTMLParser
+          from datetime import date, timedelta
+          from urllib.request import Request, urlopen
+          from pathlib import Path
+          import re
+
+          class Calendar(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.days = {}
+                  self.labels = []
+
+              def handle_data(self, text):
+                  self.labels.append(text)
+
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get('data-date') and a.get('data-level') in ('0','1','2','3','4'):
+                      self.days[date.fromisoformat(a['data-date'])] = a['data-level'] != '0'
+
+          cal = Calendar()
+
+          req = Request(
+              'https://github.com/users/chaymae123-art/contributions',
+              headers={
+                  'Accept-Language':'en-US',
+                  'User-Agent':'ProfileActivity/1.0'
+              }
+          )
+
+          with urlopen(req, timeout=30) as response:
+              cal.feed(response.read().decode())
+
+          m = re.search(
+              r'([0-9][0-9,]*)\s+contributions?\s+in\s+the\s+last\s+year',
+              ' '.join(' '.join(cal.labels).split()),
+              re.I
+          )
+
+          days = sorted(cal.days)
+
           if not m or not 360 <= len(days) <= 371 or (days[-1]-days[0]).days+1 != len(days):
-              raise SystemExit('Could not verify the public calendar. Keeping previous card.')
+              raise SystemExit('Could not verify the public calendar.')
+
           count = int(m[1].replace(',',''))
+
           if count < sum(cal.days.values()):
               raise SystemExit('Incomplete calendar')
+
           streak = best = 0
+
           for day in days:
               if cal.days[day]:
                   streak += 1
                   best = max(best, streak)
               elif day != days[-1]:
                   streak = 0
-          svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 154" role="img"><title>GitHub contributions in the last year</title>',
-                 '<rect width="640" height="154" rx="16" fill="#f6f4ff"/>',
-                 '<g text-anchor="middle" font-family="Arial,sans-serif" fill="#38265d">',
-                 '<text x="320" y="28" font-size="14" letter-spacing="1">GITHUB ACTIVITY · LAST 12 MONTHS</text>',
-                 '<path d="M215 46v70 M425 46v70" stroke="#d6c9ef"/>']
-          for x,n,label in [(110,count,'Contributions'),(320,streak,'Current streak (days)'),(530,best,'Longest streak (days)')]:
-              svg.append(f'<text x="{x}" y="80" font-size="34" font-weight="bold" fill="#7343bd">{n:,}</text><text x="{x}" y="108" font-size="16">{label}</text>')
-          svg.append(f'<text x="320" y="139" font-size="13">Through {days[-1].isoformat()} · GitHub profile calendar</text></g></svg>')
+
+          svg = [
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 154" role="img">',
+              '<title>GitHub contributions in the last year</title>',
+              '<rect width="640" height="154" rx="16" fill="#f6f4ff"/>',
+              '<g text-anchor="middle" font-family="Arial,sans-serif" fill="#38265d">',
+              '<text x="320" y="28" font-size="14" letter-spacing="1">GITHUB ACTIVITY · LAST 12 MONTHS</text>',
+              '<path d="M215 46v70 M425 46v70" stroke="#d6c9ef"/>'
+          ]
+
+          for x,n,label in [
+              (110,count,'Contributions'),
+              (320,streak,'Current streak (days)'),
+              (530,best,'Longest streak (days)')
+          ]:
+              svg.append(
+                  f'<text x="{x}" y="80" font-size="34" font-weight="bold" fill="#7343bd">{n:,}</text>'
+                  f'<text x="{x}" y="108" font-size="16">{label}</text>'
+              )
+
+          svg.append(
+              f'<text x="320" y="139" font-size="13">Through {days[-1].isoformat()} · GitHub profile calendar</text></g></svg>'
+          )
+
           Path('activity.svg').write_text(''.join(svg))
           print('Public calendar total:',count)
 
-      - name: Update card on the existing profile-snake branch
+      - name: Update activity card
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
