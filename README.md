@@ -6,8 +6,8 @@
 
 <p align="center">
   <a href="https://www.linkedin.com/in/chaymae-khadrouni-46472b329"><img alt="Connect on LinkedIn" src="https://img.shields.io/badge/LinkedIn-Connect-6743A5?style=for-the-badge&amp;labelColor=302441"></a>
-  <a href="mailto:chaymaekhadrouni00@gmail.com"><img alt="Email Chaymae" src="https://img.shields.io/badge/Email-Get_in_touch-7646B8?style=for-the-badge&amp;logo=gmail&amp;logoColor=white&amp;labelColor=302441"></a>
-  <a href="https://github.com/chaymae123-art?tab=repositories"><img alt="Browse my repositories" src="https://img.shields.io/badge/GitHub-Repositories-51418D?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=302441"></a>
+  <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=chaymaekhadrouni00%40gmail.com"><img alt="Email Chaymae" src="https://img.shields.io/badge/Gmail-Write_to_me-7646B8?style=for-the-badge&amp;logo=gmail&amp;logoColor=white&amp;labelColor=302441"></a>
+  <a href="https://github.com/chaymae123-art?tab=repositories"><img alt="Browse my GitHub repositories" src="https://img.shields.io/badge/GitHub-View_my_work-51418D?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=302441"></a>
 </p>
 
 <h2>About Me</h2>
@@ -179,5 +179,5 @@
 <p align="center">
   <sub>Chaymae Khadrouni &nbsp;·&nbsp; Oujda, Morocco 🇲🇦</sub><br>
   <a href="https://www.linkedin.com/in/chaymae-khadrouni-46472b329">LinkedIn</a> &nbsp;·&nbsp;
-  <a href="mailto:chaymaekhadrouni00@gmail.com">Email</a>
+  <a href="mailto:chaymaekhadrouni00@gmail.com">chaymaekhadrouni00@gmail.com</a>
 </p>
